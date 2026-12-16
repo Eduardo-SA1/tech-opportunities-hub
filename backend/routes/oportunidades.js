@@ -2,33 +2,46 @@ const express = require("express");
 const router = express.Router();
 const db = require("../database");
 
-router.get("/oportunidades", (req, res) => {
-  const oportunidades = db
+const SELECT_OPORTUNIDADE_BASE = `
+  SELECT
+    o.id,
+    o.titulo,
+    o.descricao,
+    o.requisitos,
+    o.data_final_inscricao,
+    m.nome AS modalidade,
+    ae.nome AS area_estudo,
+    nc.descricao AS nivel_conhecimento,
+    so.nome AS status_oportunidade,
+    o.data_ultima_atualizacao
+  FROM Oportunidade o
+  LEFT JOIN Modalidade m
+    ON m.id = o.modalidade_id
+  LEFT JOIN AreaEstudo ae
+    ON ae.id = o.area_de_estudo_id
+  LEFT JOIN NivelConhecimento nc
+    ON nc.id = o.nivel_conhecimento_id
+  LEFT JOIN StatusOportunidade so
+    ON so.id = o.status_oportunidade_id
+`;
+
+function listarOportunidades() {
+  return db.prepare(SELECT_OPORTUNIDADE_BASE).all();
+}
+
+function buscarOportunidadePorId(id) {
+  return db
     .prepare(
       `
-    SELECT
-      o.id,
-      o.titulo,
-      o.descricao,
-      o.requisitos,
-      o.data_final_inscricao,
-      m.nome AS modalidade,
-      ae.nome AS area_estudo,
-      nc.descricao AS nivel_conhecimento,
-      so.nome AS status_oportunidade,
-      o.data_ultima_atualizacao
-    FROM Oportunidade o
-    LEFT JOIN Modalidade m
-      ON m.id = o.modalidade_id
-    LEFT JOIN AreaEstudo ae
-      ON ae.id = o.area_de_estudo_id
-    LEFT JOIN NivelConhecimento nc
-      ON nc.id = o.nivel_conhecimento_id
-    LEFT JOIN StatusOportunidade so
-      ON so.id = o.status_oportunidade_id
-  `,
+        ${SELECT_OPORTUNIDADE_BASE}
+        WHERE o.id = ?
+      `,
     )
-    .all();
+    .get(id);
+}
+
+router.get("/oportunidades", (req, res) => {
+  const oportunidades = listarOportunidades();
 
   res.json(oportunidades);
 });
@@ -36,33 +49,7 @@ router.get("/oportunidades", (req, res) => {
 router.get("/oportunidades/:id", (req, res) => {
   const id = req.params.id;
 
-  const oportunidade = db
-    .prepare(
-      `
-    SELECT
-      o.id,
-      o.titulo,
-      o.descricao,
-      o.requisitos,
-      o.data_final_inscricao,
-      m.nome AS modalidade,
-      ae.nome AS area_estudo,
-      nc.descricao AS nivel_conhecimento,
-      so.nome AS status_oportunidade,
-      o.data_ultima_atualizacao
-    FROM Oportunidade o
-    LEFT JOIN Modalidade m
-      ON m.id = o.modalidade_id
-    LEFT JOIN AreaEstudo ae
-      ON ae.id = o.area_de_estudo_id
-    LEFT JOIN NivelConhecimento nc
-      ON nc.id = o.nivel_conhecimento_id
-    LEFT JOIN StatusOportunidade so
-      ON so.id = o.status_oportunidade_id
-    WHERE o.id = ?
-  `,
-    )
-    .get(id);
+  const oportunidade = buscarOportunidadePorId(id);
 
   if (!oportunidade) {
     return res.status(404).json({
@@ -164,33 +151,7 @@ router.post("/oportunidades", (req, res) => {
 
     const novaOportunidadeId = resultado.lastInsertRowid;
 
-    const novaOportunidade = db
-      .prepare(
-        `
-  SELECT
-    o.id,
-    o.titulo,
-    o.descricao,
-    o.requisitos,
-    o.data_final_inscricao,
-    m.nome AS modalidade,
-    ae.nome AS area_estudo,
-    nc.descricao AS nivel_conhecimento,
-    so.nome AS status_oportunidade,
-    o.data_ultima_atualizacao
-  FROM Oportunidade o
-  LEFT JOIN Modalidade m
-    ON m.id = o.modalidade_id
-  LEFT JOIN AreaEstudo ae
-    ON ae.id = o.area_de_estudo_id
-  LEFT JOIN NivelConhecimento nc
-    ON nc.id = o.nivel_conhecimento_id
-  LEFT JOIN StatusOportunidade so
-    ON so.id = o.status_oportunidade_id
-  WHERE o.id = ?
-`,
-      )
-      .get(novaOportunidadeId);
+    const novaOportunidade = buscarOportunidadePorId(novaOportunidadeId);
 
     res.status(201).json({
       mensagem: "Oportunidade criada com sucesso",
@@ -292,33 +253,7 @@ router.patch("/oportunidades/:id", (req, res) => {
       novoStatusOportunidadeId,
       id,
     );
-    const oportunidadeAtualizada = db
-      .prepare(
-        `
-  SELECT
-    o.id,
-    o.titulo,
-    o.descricao,
-    o.requisitos,
-    o.data_final_inscricao,
-    m.nome AS modalidade,
-    ae.nome AS area_estudo,
-    nc.descricao AS nivel_conhecimento,
-    so.nome AS status_oportunidade,
-    o.data_ultima_atualizacao
-  FROM Oportunidade o
-  LEFT JOIN Modalidade m
-    ON m.id = o.modalidade_id
-  LEFT JOIN AreaEstudo ae
-    ON ae.id = o.area_de_estudo_id
-  LEFT JOIN NivelConhecimento nc
-    ON nc.id = o.nivel_conhecimento_id
-  LEFT JOIN StatusOportunidade so
-    ON so.id = o.status_oportunidade_id
-  WHERE o.id = ?
-`,
-      )
-      .get(id);
+    const oportunidadeAtualizada = buscarOportunidadePorId(id);
 
     return res.status(200).json({
       mensagem: "Oportunidade atualizada com sucesso",
