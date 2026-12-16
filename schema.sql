@@ -59,42 +59,43 @@ CREATE TABLE "Habilidade" (
 );
 
 CREATE TABLE "UsuarioHabilidade" (
-  "usuario_id" int,
-  "habilidade_id" int,
+  "usuario_id" int NOT NULL,
+  "habilidade_id" int NOT NULL,
   "nivelconhecimento_id" int,
   PRIMARY KEY ("usuario_id", "habilidade_id"),
+  FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id"),
   FOREIGN KEY ("habilidade_id") REFERENCES "Habilidade" ("id"),
   FOREIGN KEY ("nivelconhecimento_id") REFERENCES "NivelConhecimento" ("id")
 );
 
 CREATE TABLE "EmpresaOportunidade" (
-  "empresa_id" int,
-  "oportunidade_id" int,
-  PRIMARY KEY ("empresa_id", "oportunidade_id")
+  "empresa_id" int NOT NULL,
+  "oportunidade_id" int NOT NULL,
+  PRIMARY KEY ("empresa_id", "oportunidade_id"),
   FOREIGN KEY ("empresa_id") REFERENCES "Empresa" ("id"),
   FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id")
 );
 
 CREATE TABLE "Inscricao" (
-  "usuario_id" int,
-  "oportunidade_id" int,
-  PRIMARY KEY ("usuario_id", "oportunidade_id")
+  "usuario_id" int NOT NULL,
+  "oportunidade_id" int NOT NULL,
+  PRIMARY KEY ("usuario_id", "oportunidade_id"),
   FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id"),
   FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id")
 );
 
 CREATE TABLE "HabilidadeOportunidade" (
-  "oportunidade_id" int,
-  "habilidade_id" int,
+  "oportunidade_id" int NOT NULL,
+  "habilidade_id" int NOT NULL,
   PRIMARY KEY ("oportunidade_id", "habilidade_id"),
   FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id"),
   FOREIGN KEY ("habilidade_id") REFERENCES "Habilidade" ("id")
 );
 
 CREATE TABLE "OportunidadeFonte" (
-  "oportunidade_id" int,
-  "fonte_id" int,
-  PRIMARY KEY ("oportunidade_id", "fonte_id")
+  "oportunidade_id" int NOT NULL,
+  "fonte_id" int NOT NULL,
+  PRIMARY KEY ("oportunidade_id", "fonte_id"),
   FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id"),
   FOREIGN KEY ("fonte_id") REFERENCES "Fonte" ("id")
 );
@@ -106,7 +107,8 @@ CREATE TABLE "ExperienciaUsuario" (
   "empresa_nome" varchar(150),
   "data_inicio" date,
   "data_fim" date,
-  "descricao" text
+  "descricao" text,
+  FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id")
 );
 
 CREATE TABLE "HistoricoStatus" (
@@ -114,39 +116,7 @@ CREATE TABLE "HistoricoStatus" (
   "usuario_id" int,
   "oportunidade_id" int,
   "status" varchar(100) NOT NULL,
-  "data_mudanca" datetime NOT NULL
+  "data_mudanca" datetime NOT NULL,
+  FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id"),
+  FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id")
 );
-
--- ALTER TABLE "UsuarioHabilidade" ADD FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
--- ALTER TABLE "UsuarioHabilidade" ADD FOREIGN KEY ("habilidade_id") REFERENCES "Habilidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "UsuarioHabilidade" ADD FOREIGN KEY ("nivelconhecimento_id") REFERENCES "NivelConhecimento" ("id") DEFERRABLE INITIALLY IMMEDIATE;
---ALTER TABLE "Inscricao" ADD FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id") DEFERRABLE INITIALLY IMMEDIATE;
---ALTER TABLE "Inscricao" ADD FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "HabilidadeOportunidade" ADD FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
--- ALTER TABLE "HabilidadeOportunidade" ADD FOREIGN KEY ("habilidade_id") REFERENCES "Habilidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "OportunidadeFonte" ADD FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "OportunidadeFonte" ADD FOREIGN KEY ("fonte_id") REFERENCES "Fonte" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "EmpresaOportunidade" ADD FOREIGN KEY ("empresa_id") REFERENCES "Empresa" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "EmpresaOportunidade" ADD FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "HistoricoStatus" ADD FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "HistoricoStatus" ADD FOREIGN KEY ("oportunidade_id") REFERENCES "Oportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "Oportunidade" ADD FOREIGN KEY ("modalidade_id") REFERENCES "Modalidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "Oportunidade" ADD FOREIGN KEY ("area_de_estudo_id") REFERENCES "AreaEstudo" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "Oportunidade" ADD FOREIGN KEY ("nivel_conhecimento_id") REFERENCES "NivelConhecimento" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "Oportunidade" ADD FOREIGN KEY ("status_oportunidade_id") REFERENCES "StatusOportunidade" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
---ALTER TABLE "ExperienciaUsuario" ADD FOREIGN KEY ("usuario_id") REFERENCES "Usuario" ("id") DEFERRABLE INITIALLY IMMEDIATE;
